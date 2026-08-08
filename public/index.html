@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PulseKeep | Render Keep-Alive Dashboard</title>
+  <!-- Google Fonts - Outfit & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <!-- CSS Stylesheet -->
+  <link rel="stylesheet" href="style.css">
+  <!-- Tab Icon -->
+  <link rel="icon" type="image/png" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>⚡</text></svg>">
+</head>
+<body>
+  <div class="glass-bg"></div>
+  
+  <div class="app-container">
+    <!-- Header -->
+    <header class="app-header">
+      <div class="logo-area">
+        <div class="pulse-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline>
+          </svg>
+        </div>
+        <div class="logo-text">
+          <h1>PulseKeep</h1>
+          <p>Render Keep-Alive Monitor</p>
+        </div>
+      </div>
+      
+      <div class="header-meta">
+        <div class="meta-item">
+          <span class="meta-label">System Uptime</span>
+          <span class="meta-value" id="uptime-val">00:00:00</span>
+        </div>
+        <div class="meta-item">
+          <span class="meta-label">Target Sites</span>
+          <span class="meta-value" id="targets-count">0</span>
+        </div>
+        <div class="meta-item">
+          <span class="meta-label">Ping Interval</span>
+          <span class="meta-value" id="interval-val">30s</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="dashboard-grid">
+      <!-- Left side: Statuses -->
+      <section class="panel-section targets-panel">
+        <div class="panel-header">
+          <h2>Monitored Services</h2>
+          <button id="ping-btn" class="btn btn-primary">
+            <span class="btn-text">Ping All Now</span>
+            <span class="btn-loader hidden"></span>
+          </button>
+        </div>
+        
+        <div id="targets-grid" class="targets-grid">
+          <!-- Dynamically generated target cards will appear here -->
+          <div class="loading-state">
+            <span class="spinner"></span>
+            <p>Loading service statuses...</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Right side: Terminal Logs -->
+      <section class="panel-section console-panel">
+        <div class="panel-header">
+          <h2>Live Log Terminal</h2>
+          <span class="status-badge live-badge">
+            <span class="pulse-dot"></span> LIVE FEED
+          </span>
+        </div>
+        <div class="terminal-container">
+          <div class="terminal-header">
+            <span class="dot red"></span>
+            <span class="dot yellow"></span>
+            <span class="dot green"></span>
+            <span class="terminal-title">bash - keepalive@logger</span>
+          </div>
+          <div id="terminal-body" class="terminal-body">
+            <div class="terminal-line system-msg">[SYSTEM] Listening for pings... Dashboard connected.</div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="app-footer">
+      <p>💡 <strong>Tip:</strong> Render free services sleep after 15 minutes. To keep this dashboard awake, add this server's URL to <a href="https://cron-job.org/" target="_blank" rel="noopener">cron-job.org</a> or <a href="https://uptimerobot.com/" target="_blank" rel="noopener">UptimeRobot</a> on a 10-minute interval.</p>
+    </footer>
+  </div>
+
+  <!-- JavaScript App -->
+  <script src="app.js"></script>
+</body>
+</html>

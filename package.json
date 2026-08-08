@@ -1,0 +1,16 @@
+{
+  "name": "render-keep-alive",
+  "version": "1.0.0",
+  "description": "A light-weight keep-alive server to periodically ping web services and prevent them from sleeping on Render's free tier.",
+  "main": "index.js",
+  "type": "module",
+  "scripts": {
+    "start": "node index.js",
+    "dev": "node --watch index.js"
+  },
+  "dependencies": {
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.5",
+    "express": "^4.19.2"
+  }
+}
