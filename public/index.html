@@ -47,7 +47,54 @@
       </div>
     </header>
 
-    <!-- Main Content -->
+    <!-- Control Toolbar: Add Target & Timing Control -->
+    <section class="panel-section control-panel">
+      <div class="control-grid">
+        <!-- Add Backend URL Form -->
+        <div class="control-card">
+          <div class="control-header">
+            <svg class="control-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M12 5v14M5 12h14"/>
+            </svg>
+            <h3>Add Backend URL to Wake Up</h3>
+          </div>
+          <form id="add-target-form" class="input-action-group">
+            <input type="url" id="target-url-input" placeholder="https://your-backend-service.onrender.com" required autocomplete="off">
+            <button type="submit" class="btn btn-secondary" id="add-url-btn">
+              <span>+ Add Service</span>
+            </button>
+          </form>
+        </div>
+
+        <!-- Set Ping Interval Timing -->
+        <div class="control-card">
+          <div class="control-header">
+            <svg class="control-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="12" cy="12" r="10"/>
+              <polyline points="12 6 12 12 16 14"/>
+            </svg>
+            <h3>Set Ping Interval (Timing)</h3>
+          </div>
+          <div class="interval-controls">
+            <div class="preset-pills">
+              <button type="button" class="pill-btn" data-minutes="1">1m</button>
+              <button type="button" class="pill-btn" data-minutes="2">2m</button>
+              <button type="button" class="pill-btn active" data-minutes="4">4m</button>
+              <button type="button" class="pill-btn" data-minutes="5">5m</button>
+              <button type="button" class="pill-btn" data-minutes="10">10m</button>
+              <button type="button" class="pill-btn" data-minutes="14">14m</button>
+            </div>
+            <div class="custom-interval-group">
+              <input type="number" id="interval-input" min="1" max="60" value="4" placeholder="Min">
+              <span class="input-unit">mins</span>
+              <button type="button" id="save-interval-btn" class="btn btn-secondary">Set Timing</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Main Dashboard Grid -->
     <main class="dashboard-grid">
       <!-- Left side: Statuses -->
       <section class="panel-section targets-panel">
@@ -68,31 +115,79 @@
         </div>
       </section>
 
-      <!-- Right side: Terminal Logs -->
-      <section class="panel-section console-panel">
-        <div class="panel-header">
-          <h2>Live Log Terminal</h2>
-          <span class="status-badge live-badge">
-            <span class="pulse-dot"></span> LIVE FEED
-          </span>
-        </div>
-        <div class="terminal-container">
-          <div class="terminal-header">
-            <span class="dot red"></span>
-            <span class="dot yellow"></span>
-            <span class="dot green"></span>
-            <span class="terminal-title">bash - keepalive@logger</span>
+      <!-- Right side: Terminal Logs & Health Route Code Snippet -->
+      <div class="right-column-stack">
+        <!-- Terminal Logs -->
+        <section class="panel-section console-panel">
+          <div class="panel-header">
+            <h2>Live Log Terminal</h2>
+            <span class="status-badge live-badge">
+              <span class="pulse-dot"></span> LIVE FEED
+            </span>
           </div>
-          <div id="terminal-body" class="terminal-body">
-            <div class="terminal-line system-msg">[SYSTEM] Listening for pings... Dashboard connected.</div>
+          <div class="terminal-container">
+            <div class="terminal-header">
+              <span class="dot red"></span>
+              <span class="dot yellow"></span>
+              <span class="dot green"></span>
+              <span class="terminal-title">bash - keepalive@logger</span>
+            </div>
+            <div id="terminal-body" class="terminal-body">
+              <div class="terminal-line system-msg">[SYSTEM] Listening for pings... Dashboard connected.</div>
+            </div>
           </div>
-        </div>
-      </section>
+        </section>
+
+        <!-- Health Route Code & Cron Setup Box -->
+        <section class="panel-section health-code-panel">
+          <div class="panel-header">
+            <h2>Backend Health Check & Setup Code</h2>
+            <span class="badge-code">EXPRESS / NODE.JS</span>
+          </div>
+          
+          <!-- Health Route URL with Copy Button -->
+          <div class="health-url-box">
+            <div class="url-label">Self-Health Wakeup URL:</div>
+            <div class="copy-input-container">
+              <input type="text" id="health-url-field" readonly value="http://localhost:3000/health">
+              <button type="button" id="copy-health-url-btn" class="btn btn-copy" title="Copy Health URL">
+                <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2">
+                  <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+                  <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+                </svg>
+                <span class="copy-text">Copy URL</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Code Snippet for Backend Server -->
+          <div class="code-snippet-box">
+            <div class="code-header">
+              <span>Paste this route code into your Backend express server:</span>
+              <button type="button" id="copy-code-btn" class="btn btn-copy-sm">
+                <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2">
+                  <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+                  <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+                </svg>
+                <span class="copy-text">Copy Code</span>
+              </button>
+            </div>
+            <pre class="code-block"><code id="express-code-snippet">// Health check route to wake up / keep backend alive
+app.get('/health', (req, res) => {
+  res.status(200).json({
+    status: 'OK',
+    message: 'Backend server is awake!',
+    timestamp: new Date().toISOString()
+  });
+});</code></pre>
+          </div>
+        </section>
+      </div>
     </main>
 
     <!-- Footer -->
     <footer class="app-footer">
-      <p>💡 <strong>Tip:</strong> Render free services sleep after 15 minutes. To keep this dashboard awake, add this server's URL to <a href="https://cron-job.org/" target="_blank" rel="noopener">cron-job.org</a> or <a href="https://uptimerobot.com/" target="_blank" rel="noopener">UptimeRobot</a> on a 10-minute interval.</p>
+      <p>💡 <strong>Tip:</strong> Render free services sleep after 15 minutes. Add your backend URLs above to ping them every 4-10 minutes, and use the <strong>Self-Health Wakeup URL</strong> on <a href="https://cron-job.org/" target="_blank" rel="noopener">cron-job.org</a> or <a href="https://uptimerobot.com/" target="_blank" rel="noopener">UptimeRobot</a> to keep this dashboard running 24/7!</p>
     </footer>
   </div>
 

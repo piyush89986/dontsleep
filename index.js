@@ -38,7 +38,7 @@ const getTargets = () => {
 };
 
 let targets = getTargets();
-const pingIntervalMs = parseInt(process.env.PING_INTERVAL, 10) || 30000;
+let pingIntervalMs = parseInt(process.env.PING_INTERVAL, 10) || 30000;
 
 // In-memory data store
 const stats = {};
@@ -154,16 +154,33 @@ const pingAllTargets = async () => {
 // Start pinging interval
 let intervalId = setInterval(pingAllTargets, pingIntervalMs);
 
+// Helper to restart ping interval timer dynamically
+const updatePingInterval = (newIntervalMs) => {
+  if (!newIntervalMs || isNaN(newIntervalMs) || newIntervalMs < 5000) return false;
+  pingIntervalMs = newIntervalMs;
+  clearInterval(intervalId);
+  intervalId = setInterval(pingAllTargets, pingIntervalMs);
+  console.log(`⏱️ Ping interval updated to ${pingIntervalMs / 1000} seconds.`);
+  return true;
+};
+
 // Trigger initial ping after 2 seconds to allow server to start fully
 setTimeout(() => {
   pingAllTargets();
 }, 2000);
 
+// API: Health Check Endpoint (for external uptime monitors or keeping this server awake)
+app.get(['/health', '/api/health'], (req, res) => {
+  res.status(200).json({
+    status: 'OK',
+    message: 'PulseKeep Server is healthy & awake!',
+    uptimeSeconds: Math.floor(process.uptime()),
+    timestamp: new Date().toISOString(),
+  });
+});
+
 // API: Get Status & Statistics
 app.get('/api/status', (req, res) => {
-  // Recalculate targets dynamically in case env changed without restarting (useful in some environments)
-  initStats();
-
   res.json({
     pingIntervalMs,
     targetsCount: targets.length,
@@ -175,12 +192,91 @@ app.get('/api/status', (req, res) => {
 
 // API: Trigger Pings Manually
 app.post('/api/ping-now', async (req, res) => {
-  initStats();
   const results = await pingAllTargets();
   res.json({
     message: 'Manual ping triggered successfully',
     results,
   });
+});
+
+// API: Add new target URL dynamically
+app.post('/api/targets', (req, res) => {
+  const { url } = req.body;
+  if (!url) {
+    return res.status(400).json({ error: 'URL is required' });
+  }
+
+  let formattedUrl = url.trim();
+  if (!formattedUrl.startsWith('http://') && !formattedUrl.startsWith('https://')) {
+    formattedUrl = 'https://' + formattedUrl;
+  }
+
+  try {
+    new URL(formattedUrl);
+  } catch (err) {
+    return res.status(400).json({ error: 'Invalid URL format' });
+  }
+
+  if (targets.includes(formattedUrl)) {
+    return res.status(400).json({ error: 'Target URL already exists' });
+  }
+
+  targets.push(formattedUrl);
+  stats[formattedUrl] = {
+    url: formattedUrl,
+    status: 'unknown',
+    lastPing: null,
+    lastStatus: null,
+    totalPings: 0,
+    successPings: 0,
+    failPings: 0,
+    totalResponseTime: 0,
+    avgResponseTime: 0,
+  };
+
+  // Ping newly added target immediately
+  pingTarget(formattedUrl);
+
+  res.json({
+    message: 'Target URL added successfully',
+    targets: Object.values(stats),
+  });
+});
+
+// API: Delete target URL dynamically
+app.delete('/api/targets', (req, res) => {
+  const { url } = req.body;
+  if (!url) {
+    return res.status(400).json({ error: 'URL is required' });
+  }
+
+  targets = targets.filter(t => t !== url);
+  delete stats[url];
+
+  res.json({
+    message: 'Target URL deleted successfully',
+    targets: Object.values(stats),
+  });
+});
+
+// API: Update Ping Interval
+app.post('/api/settings/interval', (req, res) => {
+  const { intervalMs } = req.body;
+  const parsedMs = parseInt(intervalMs, 10);
+  
+  if (isNaN(parsedMs) || parsedMs < 5000) {
+    return res.status(400).json({ error: 'Interval must be at least 5000 ms (5 seconds)' });
+  }
+
+  const success = updatePingInterval(parsedMs);
+  if (success) {
+    res.json({
+      message: 'Ping interval updated successfully',
+      pingIntervalMs,
+    });
+  } else {
+    res.status(500).json({ error: 'Failed to update ping interval' });
+  }
 });
 
 // Start Express Server
@@ -199,3 +295,4 @@ process.on('SIGINT', () => {
   clearInterval(intervalId);
   process.exit(0);
 });
+
